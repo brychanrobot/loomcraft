@@ -1,5 +1,7 @@
 [env]
 CARGO_TERM_COLOR = "always"
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER = "cc"
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS = "-C link-arg=-fuse-ld=mold"
 
 [tools]
 rust = { version = "1.97.1", components = "clippy,rustfmt" }
