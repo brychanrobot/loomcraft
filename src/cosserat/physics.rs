@@ -24,8 +24,8 @@ pub(crate) fn update_bishop_frame(st: &mut SolverState) {
         st.t[i] = normalize(sub(st.p[i1], st.p[i0]), st.t[i - 1]);
     }
     let neg_end = [-st.end_dir[0], -st.end_dir[1], -st.end_dir[2]];
-    for i in i_last_int..n {
-        st.t[i] = neg_end;
+    for t in st.t.iter_mut().take(n).skip(i_last_int) {
+        *t = neg_end;
     }
 
     let mut straightness = vec![1.0f64; n];
@@ -54,8 +54,8 @@ pub(crate) fn update_bishop_frame(st: &mut SolverState) {
         let lo = (i_first_int + 1).max(s_lo.max(0) as usize);
         let hi = i_last_int.saturating_sub(1).min(s_hi.max(0) as usize);
         if lo <= hi {
-            for i in lo..=hi {
-                let dd = dist(st.p[i], target);
+            for (i, &pt) in st.p.iter().enumerate().take(hi + 1).skip(lo) {
+                let dd = dist(pt, target);
                 if dd < best_d {
                     best_d = dd;
                     best_idx = Some(i);
@@ -207,7 +207,7 @@ pub(crate) fn apply_guides(st: &mut SolverState) {
             continue;
         }
         let fade = 3usize;
-        for i in s_lo..=s_hi {
+        for (i, pt) in st.p.iter_mut().enumerate().take(s_hi + 1).skip(s_lo) {
             let mut win = 1.0f64;
             if g.s_min.is_some() && i - s_lo < fade {
                 win = win.min((i - s_lo + 1) as f64 / (fade + 1) as f64);
@@ -219,10 +219,10 @@ pub(crate) fn apply_guides(st: &mut SolverState) {
             match g.guide_type {
                 GuideType::Ring => {
                     if let Some(radius) = g.radius {
-                        let d = dist(st.p[i], g.p0);
+                        let d = dist(*pt, g.p0);
                         if d > radius {
-                            let to_center = normalize_default(sub(g.p0, st.p[i]));
-                            st.p[i] = add_scaled(st.p[i], to_center, (d - radius) * stiff);
+                            let to_center = normalize_default(sub(g.p0, *pt));
+                            *pt = add_scaled(*pt, to_center, (d - radius) * stiff);
                         }
                     }
                 }
@@ -233,7 +233,7 @@ pub(crate) fn apply_guides(st: &mut SolverState) {
                         if ab_sq < 1e-9 {
                             continue;
                         }
-                        let raw_t = dot(sub(st.p[i], g.p0), ab) / ab_sq;
+                        let raw_t = dot(sub(*pt, g.p0), ab) / ab_sq;
                         if !(-0.04..=1.04).contains(&raw_t) {
                             continue;
                         }
@@ -246,20 +246,19 @@ pub(crate) fn apply_guides(st: &mut SolverState) {
                         };
                         let u = clamp(raw_t, 0.0, 1.0);
                         let proj = add_scaled(g.p0, ab, u);
-                        let off = sub(st.p[i], proj);
+                        let off = sub(*pt, proj);
                         let d = len(off);
                         if d > radius {
-                            st.p[i] =
-                                add_scaled(st.p[i], off, -((d - radius) / d) * stiff * end_fade);
+                            *pt = add_scaled(*pt, off, -((d - radius) / d) * stiff * end_fade);
                         }
                     }
                 }
                 GuideType::Box => {
                     if let Some(p1) = g.p1 {
-                        let cx = clamp(st.p[i][0], g.p0[0], p1[0]);
-                        let cy = clamp(st.p[i][1], g.p0[1], p1[1]);
-                        let cz = clamp(st.p[i][2], g.p0[2], p1[2]);
-                        st.p[i] = lerp(st.p[i], [cx, cy, cz], stiff);
+                        let cx = clamp(pt[0], g.p0[0], p1[0]);
+                        let cy = clamp(pt[1], g.p0[1], p1[1]);
+                        let cz = clamp(pt[2], g.p0[2], p1[2]);
+                        *pt = lerp(*pt, [cx, cy, cz], stiff);
                     }
                 }
             }

@@ -254,8 +254,8 @@ pub fn solve_harness_group(
             if g > 0.0 {
                 let lo = st.lead_idx_start + 1;
                 let hi = st.p.len().saturating_sub(1 + st.lead_idx_end);
-                for i in lo..hi {
-                    st.p[i][2] -= g;
+                for pt in st.p.iter_mut().take(hi).skip(lo) {
+                    pt[2] -= g;
                 }
             }
             if iter % 2 == 0 {

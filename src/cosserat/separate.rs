@@ -152,9 +152,8 @@ pub(crate) fn separate_final_strands(
         spine.interior_center[s_idx] = cand_c;
         spine.interior_d1[s_idx] = cand_d1;
         let pitch_s = spine.interior_pitch[s_idx];
-        for k in 0..m {
-            routes[r_idx].strands[k].points[knot_idx] =
-                ribbon_strand_pos(cand_c, cand_d1, pitch_s, k, m);
+        for (k, strand) in routes[r_idx].strands.iter_mut().enumerate().take(m) {
+            strand.points[knot_idx] = ribbon_strand_pos(cand_c, cand_d1, pitch_s, k, m);
         }
         true
     };
