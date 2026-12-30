@@ -1,0 +1,39 @@
+[env]
+CARGO_TERM_COLOR = "always"
+
+[tools]
+rust = { version = "1.97.1", components = "clippy,rustfmt" }
+mold = { version = "latest", os = ["linux"] }
+cargo-nextest = "latest"
+
+[tasks.build]
+description = "Build binary (fast-release)"
+run = "cargo build --profile fast-release"
+
+[tasks.release]
+description = "Build optimized release binary"
+run = "cargo build --release"
+
+[tasks.test]
+description = "Run all unit and integration tests (fast-release)"
+run = "cargo nextest run --cargo-profile fast-release --hide-progress-bar && cargo test --profile fast-release --doc"
+
+[tasks.lint]
+description = "Run clippy across all targets with warnings denied"
+run = "cargo clippy --profile fast-release --all-targets -- -D warnings"
+
+[tasks.fmt]
+description = "Check rustfmt formatting across the codebase"
+run = "cargo fmt --all -- --check"
+
+[tasks.schemas]
+description = "Regenerate JSON Schemas for HarnessSpec and SolvedHarnessOutput"
+run = "cargo run --profile fast-release -- schema --out-dir schemas"
+
+[tasks.modularity-check]
+description = "Enforce file-size budget (<= 1500 lines/file), inline-test cap, and deterministic collection hygiene"
+run = "cargo test --profile fast-release --test modularity_guard && cargo test --profile fast-release --test hygiene"
+
+[tasks.ci]
+description = "Run formatting, clippy lints, modularity checks, tests, and release build"
+depends = ["fmt", "lint", "modularity-check", "test", "release"]

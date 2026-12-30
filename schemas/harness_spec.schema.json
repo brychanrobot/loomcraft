@@ -1,0 +1,1046 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HarnessSpec",
+  "type": "object",
+  "properties": {
+    "assemblies": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/AssemblyEntry"
+      },
+      "default": {}
+    },
+    "baseDir": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "connectors": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConnectorPlacement"
+      }
+    },
+    "connectorsDir": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "groups": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "default": null,
+      "items": {
+        "type": "string"
+      }
+    },
+    "iterations": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint",
+      "default": null,
+      "minimum": 0
+    },
+    "obstacles": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ObstacleSpec"
+      }
+    },
+    "partNumberPrefix": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/RawRouteSpec"
+      }
+    },
+    "wireMaterial": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WireMaterialSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "zOffsetMm": {
+      "type": "number",
+      "format": "double",
+      "default": 0.0
+    },
+    "zipTieModel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "zipTies": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ZipTieSpec"
+      }
+    }
+  },
+  "required": [
+    "routes"
+  ],
+  "$defs": {
+    "AssemblyEntry": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "zOffsetMm": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double",
+              "default": null
+            }
+          },
+          "required": [
+            "path"
+          ]
+        }
+      ]
+    },
+    "ConnectorPlacement": {
+      "type": "object",
+      "properties": {
+        "exitDir": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "group": {
+          "type": "string"
+        },
+        "mate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MateRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "model": {
+          "description": "Filename relative to `connectorsDir` (e.g. `conn_xt30u_f.sc`).",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pinRowDir": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "pos": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        }
+      },
+      "required": [
+        "name",
+        "group",
+        "model"
+      ]
+    },
+    "EndpointMateRef": {
+      "type": "object",
+      "properties": {
+        "assembly": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "connector": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "occurrence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "part": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "ExcludeBox": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "ExcludeSphere": {
+      "type": "object",
+      "properties": {
+        "center": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "radius": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "center",
+        "radius"
+      ]
+    },
+    "GuideConstraint": {
+      "type": "object",
+      "properties": {
+        "p0": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "p1": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "pinRowHint": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "radius": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "sMax": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "sMin": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "stiffness": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "type": {
+          "$ref": "#/$defs/GuideType"
+        }
+      },
+      "required": [
+        "type",
+        "p0"
+      ]
+    },
+    "GuideType": {
+      "type": "string",
+      "enum": [
+        "tube",
+        "ring",
+        "box"
+      ]
+    },
+    "MateRef": {
+      "type": "object",
+      "properties": {
+        "assembly": {
+          "type": "string"
+        },
+        "occurrence": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "part": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "assembly",
+        "occurrence",
+        "part",
+        "origin"
+      ]
+    },
+    "ObstacleSpec": {
+      "type": "object",
+      "properties": {
+        "chord": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "matrix": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 16,
+          "minItems": 16
+        },
+        "path": {
+          "description": "Path relative to `baseDir` (`.sc` or `.stl`).",
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "stlName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "zOffsetMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        }
+      },
+      "required": [
+        "source",
+        "path"
+      ]
+    },
+    "RawRouteEndpoint": {
+      "type": "object",
+      "properties": {
+        "exitDir": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "mate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EndpointMateRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pinPitchMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "pinRowDir": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "pos": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "seatDepthMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "straightLeadMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "strainReliefMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        }
+      }
+    },
+    "RawRouteSpec": {
+      "type": "object",
+      "properties": {
+        "allowOverpassWith": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "string"
+          }
+        },
+        "anisotropy": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "autoRoute": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "bendStiffness": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "clearanceMargin": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "end": {
+          "$ref": "#/$defs/RawRouteEndpoint"
+        },
+        "endpointClearRadius": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "excludeBoxes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/ExcludeBox"
+          }
+        },
+        "excludeSpheres": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/ExcludeSphere"
+          }
+        },
+        "gravity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "group": {
+          "type": "string",
+          "default": "default"
+        },
+        "guides": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "$ref": "#/$defs/GuideConstraint"
+          }
+        },
+        "kind": {
+          "$ref": "#/$defs/RouteKind"
+        },
+        "minBendRadius": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "name": {
+          "type": "string"
+        },
+        "nodeSpacing": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "priority": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "skipBvh": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "skipSources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "string"
+          }
+        },
+        "slack": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "splineSpacing": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "start": {
+          "$ref": "#/$defs/RawRouteEndpoint"
+        },
+        "strandOd": {
+          "type": "number",
+          "format": "double"
+        },
+        "strandPitch": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "strands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrandSpec"
+          }
+        },
+        "via": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 3,
+            "minItems": 3
+          }
+        },
+        "waypoints": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 3,
+            "minItems": 3
+          }
+        },
+        "xClamp": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 2,
+          "minItems": 2
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "strands",
+        "strandOd",
+        "start",
+        "end"
+      ]
+    },
+    "RouteKind": {
+      "type": "string",
+      "enum": [
+        "wire",
+        "ribbon"
+      ]
+    },
+    "StrandSpec": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "color",
+        "label"
+      ]
+    },
+    "WireMaterialSpec": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "densityGCm3": {
+          "type": "number",
+          "format": "double"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "densityGCm3",
+        "color"
+      ]
+    },
+    "ZipTieAnchor": {
+      "type": "object",
+      "properties": {
+        "bridgeChamferBackMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "bridgeChamferFrontMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "bridgeDepthMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "bridgeOffsetMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "bridgeWidthMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "headPocketAllowSide": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "slotOuterMaxMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "slotOuterMinMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "type": {
+          "$ref": "#/$defs/ZipTieAnchorType"
+        }
+      },
+      "required": [
+        "type",
+        "bridgeWidthMm",
+        "bridgeDepthMm"
+      ]
+    },
+    "ZipTieAnchorType": {
+      "type": "string",
+      "enum": [
+        "dual_slot",
+        "edge_slot",
+        "bridge_loop"
+      ]
+    },
+    "ZipTieFrame": {
+      "type": "object",
+      "properties": {
+        "depthDir": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "widthDir": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        }
+      },
+      "required": [
+        "origin",
+        "widthDir",
+        "depthDir"
+      ]
+    },
+    "ZipTieHeadSide": {
+      "type": "string",
+      "enum": [
+        "front",
+        "+w",
+        "back",
+        "-w"
+      ]
+    },
+    "ZipTieSize": {
+      "type": "string",
+      "enum": [
+        "mini_2.5x100",
+        "micro_1.8x80"
+      ]
+    },
+    "ZipTieSpec": {
+      "type": "object",
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/ZipTieAnchor"
+        },
+        "cornerRMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "fitGapMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "frame": {
+          "$ref": "#/$defs/ZipTieFrame"
+        },
+        "group": {
+          "type": "string",
+          "default": "default"
+        },
+        "headShiftMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "headSide": {
+          "$ref": "#/$defs/ZipTieHeadSide"
+        },
+        "maxLoopHeightMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "name": {
+          "type": "string"
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "size": {
+          "$ref": "#/$defs/ZipTieSize"
+        },
+        "skipBvhSources": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tailLenMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        },
+        "windowRadiusMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double",
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "routes",
+        "frame",
+        "anchor",
+        "headSide"
+      ]
+    }
+  }
+}

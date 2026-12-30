@@ -1,0 +1,121 @@
+{
+  "commands": [
+    { "command": "parameters.add", "params": { "name": "part_code", "expression": "ZIPTIE-2.5x100", "unit": "text" } },
+    { "command": "parameters.add", "params": { "name": "strap_w", "expression": "2.5 mm" } },
+    { "command": "parameters.add", "params": { "name": "strap_t", "expression": "1.05 mm" } },
+    { "command": "parameters.add", "params": { "name": "head_w", "expression": "4.6 mm" } },
+    { "command": "parameters.add", "params": { "name": "head_l", "expression": "4.5 mm" } },
+    { "command": "parameters.add", "params": { "name": "head_h", "expression": "3.6 mm" } },
+    { "command": "parameters.add", "params": { "name": "max_perimeter", "expression": "95 mm" } },
+    { "command": "parameters.add", "params": { "name": "tail_len", "expression": "1.0 mm" } },
+    { "command": "parameters.add", "params": { "name": "back_w", "expression": "9.2 mm" } },
+    { "command": "parameters.add", "params": { "name": "front_w", "expression": "5.2 mm" } },
+    { "command": "parameters.add", "params": { "name": "front_offset", "expression": "0 mm" } },
+    { "command": "parameters.add", "params": { "name": "loop_h", "expression": "4.5 mm" } },
+    { "command": "parameters.add", "params": { "name": "corner_r", "expression": "1.0 mm" } },
+    { "command": "parameters.add", "params": { "name": "head_side", "expression": "0", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "head_shift", "expression": "0 mm" } },
+
+    { "command": "parameters.add", "params": { "name": "x_bl", "expression": "-back_w / 2" } },
+    { "command": "parameters.add", "params": { "name": "x_br", "expression": "back_w / 2" } },
+    { "command": "parameters.add", "params": { "name": "x_tl", "expression": "front_offset - front_w / 2" } },
+    { "command": "parameters.add", "params": { "name": "x_tr", "expression": "front_offset + front_w / 2" } },
+    { "command": "parameters.add", "params": { "name": "dx_r", "expression": "x_tr - x_br" } },
+    { "command": "parameters.add", "params": { "name": "L_r", "expression": "sqrt(dx_r^2 + loop_h^2)" } },
+    { "command": "parameters.add", "params": { "name": "nx_r", "expression": "loop_h / L_r", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "ny_r", "expression": "-dx_r / L_r", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "dx_l", "expression": "x_tl - x_bl" } },
+    { "command": "parameters.add", "params": { "name": "L_l", "expression": "sqrt(dx_l^2 + loop_h^2)" } },
+    { "command": "parameters.add", "params": { "name": "nx_l", "expression": "-loop_h / L_l", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "ny_l", "expression": "dx_l / L_l", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "R_out", "expression": "corner_r + strap_t" } },
+    { "command": "parameters.add", "params": { "name": "cx_br", "expression": "x_br - corner_r * (L_r - dx_r) / loop_h" } },
+    { "command": "parameters.add", "params": { "name": "cx_tr", "expression": "x_tr - corner_r * (L_r + dx_r) / loop_h" } },
+    { "command": "parameters.add", "params": { "name": "cx_bl", "expression": "x_bl + corner_r * (L_l + dx_l) / loop_h" } },
+    { "command": "parameters.add", "params": { "name": "cx_tl", "expression": "x_tl + corner_r * (L_l - dx_l) / loop_h" } },
+
+    { "command": "parameters.add", "params": { "name": "hnx", "expression": "if(eq(head_side, 1), nx_r, if(eq(head_side, 3), nx_l, 0))", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "hny", "expression": "if(eq(head_side, 0), 1, if(eq(head_side, 1), ny_r, if(eq(head_side, 2), -1, ny_l)))", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "htx", "expression": "-hny", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "hty", "expression": "hnx", "unit": "none" } },
+    { "command": "parameters.add", "params": { "name": "hx_base", "expression": "if(eq(head_side, 0), (cx_tl + cx_tr) / 2, if(eq(head_side, 1), (cx_br + cx_tr) / 2 + corner_r * nx_r, if(eq(head_side, 2), (cx_bl + cx_br) / 2, (cx_bl + cx_tl) / 2 + corner_r * nx_l)))" } },
+    { "command": "parameters.add", "params": { "name": "hy_base", "expression": "if(eq(head_side, 0), loop_h, if(eq(head_side, 1), loop_h / 2 + corner_r * ny_r, if(eq(head_side, 2), 0 mm, loop_h / 2 + corner_r * ny_l)))" } },
+    { "command": "parameters.add", "params": { "name": "hx0", "expression": "hx_base + head_shift * htx" } },
+    { "command": "parameters.add", "params": { "name": "hy0", "expression": "hy_base + head_shift * hty" } },
+    { "command": "parameters.add", "params": { "name": "hb", "expression": "0.45 mm" } },
+
+    { "command": "sketch.create", "params": { "name": "StrapOuterSketch", "plane": "XY" } },
+    { "command": "sketch.line", "params": { "points": [["cx_bl", "-strap_t"], ["cx_br", "-strap_t"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_br", "corner_r"], "start": ["cx_br", "-strap_t"], "end": ["cx_br + R_out * nx_r", "corner_r + R_out * ny_r"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_br + R_out * nx_r", "corner_r + R_out * ny_r"], ["cx_tr + R_out * nx_r", "loop_h - corner_r + R_out * ny_r"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_tr", "loop_h - corner_r"], "start": ["cx_tr + R_out * nx_r", "loop_h - corner_r + R_out * ny_r"], "end": ["cx_tr", "loop_h + strap_t"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_tr", "loop_h + strap_t"], ["cx_tl", "loop_h + strap_t"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_tl", "loop_h - corner_r"], "start": ["cx_tl", "loop_h + strap_t"], "end": ["cx_tl + R_out * nx_l", "loop_h - corner_r + R_out * ny_l"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_tl + R_out * nx_l", "loop_h - corner_r + R_out * ny_l"], ["cx_bl + R_out * nx_l", "corner_r + R_out * ny_l"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_bl", "corner_r"], "start": ["cx_bl + R_out * nx_l", "corner_r + R_out * ny_l"], "end": ["cx_bl", "-strap_t"], "clockwise": false } },
+    { "command": "sketch.finish", "params": {} },
+
+    { "command": "solid.extrude", "params": { "name": "StrapOuterExtrude", "sketch": "StrapOuterSketch", "profiles": "all", "distance": "strap_w", "direction": "symmetric", "operation": "new", "body_name": "ZipTie" } },
+
+    { "command": "sketch.create", "params": { "name": "HeadSketch", "plane": "XY" } },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          ["hx0 - (head_l / 2) * htx", "hy0 - (head_l / 2) * hty"],
+          ["hx0 + (head_l / 2) * htx", "hy0 + (head_l / 2) * hty"],
+          ["hx0 + (head_l / 2) * htx + (head_h - hb) * hnx", "hy0 + (head_l / 2) * hty + (head_h - hb) * hny"],
+          ["hx0 + (head_l / 2 - hb) * htx + head_h * hnx", "hy0 + (head_l / 2 - hb) * hty + head_h * hny"],
+          ["hx0 - (head_l / 2 - hb) * htx + head_h * hnx", "hy0 - (head_l / 2 - hb) * hty + head_h * hny"],
+          ["hx0 - (head_l / 2) * htx + (head_h - hb) * hnx", "hy0 - (head_l / 2) * hty + (head_h - hb) * hny"]
+        ],
+        "closed": true
+      }
+    },
+    { "command": "sketch.finish", "params": {} },
+
+    { "command": "solid.extrude", "params": { "name": "HeadExtrude", "sketch": "HeadSketch", "profiles": "all", "distance": "head_w", "direction": "symmetric", "operation": "join", "targets": ["ZipTie"] } },
+
+    { "command": "sketch.create", "params": { "name": "TailSketch", "plane": "XY" } },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          ["hx0 - (strap_t / 2) * htx + (head_h - 0.5 mm) * hnx", "hy0 - (strap_t / 2) * hty + (head_h - 0.5 mm) * hny"],
+          ["hx0 + (strap_t / 2) * htx + (head_h - 0.5 mm) * hnx", "hy0 + (strap_t / 2) * hty + (head_h - 0.5 mm) * hny"],
+          ["hx0 + (strap_t / 2) * htx + (head_h + tail_len) * hnx", "hy0 + (strap_t / 2) * hty + (head_h + tail_len) * hny"],
+          ["hx0 - (strap_t / 2) * htx + (head_h + tail_len) * hnx", "hy0 - (strap_t / 2) * hty + (head_h + tail_len) * hny"]
+        ],
+        "closed": true
+      }
+    },
+    { "command": "sketch.finish", "params": {} },
+
+    { "command": "solid.extrude", "params": { "name": "TailExtrude", "sketch": "TailSketch", "profiles": "all", "distance": "strap_w", "direction": "symmetric", "operation": "join", "targets": ["ZipTie"] } },
+
+    { "command": "sketch.create", "params": { "name": "StrapInnerSketch", "plane": "XY" } },
+    { "command": "sketch.line", "params": { "points": [["cx_bl", "0 mm"], ["cx_br", "0 mm"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_br", "corner_r"], "start": ["cx_br", "0 mm"], "end": ["cx_br + corner_r * nx_r", "corner_r + corner_r * ny_r"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_br + corner_r * nx_r", "corner_r + corner_r * ny_r"], ["cx_tr + corner_r * nx_r", "loop_h - corner_r + corner_r * ny_r"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_tr", "loop_h - corner_r"], "start": ["cx_tr + corner_r * nx_r", "loop_h - corner_r + corner_r * ny_r"], "end": ["cx_tr", "loop_h"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_tr", "loop_h"], ["cx_tl", "loop_h"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_tl", "loop_h - corner_r"], "start": ["cx_tl", "loop_h"], "end": ["cx_tl + corner_r * nx_l", "loop_h - corner_r + corner_r * ny_l"], "clockwise": false } },
+    { "command": "sketch.line", "params": { "points": [["cx_tl + corner_r * nx_l", "loop_h - corner_r + corner_r * ny_l"], ["cx_bl + corner_r * nx_l", "corner_r + corner_r * ny_l"]] } },
+    { "command": "sketch.arc.center_point", "params": { "center": ["cx_bl", "corner_r"], "start": ["cx_bl + corner_r * nx_l", "corner_r + corner_r * ny_l"], "end": ["cx_bl", "0 mm"], "clockwise": false } },
+    { "command": "sketch.finish", "params": {} },
+
+    { "command": "solid.extrude", "params": { "name": "StrapInnerCut", "sketch": "StrapInnerSketch", "profiles": "all", "distance": "head_w + 2 mm", "direction": "symmetric", "operation": "cut", "targets": ["ZipTie"] } },
+
+    { "command": "material.create", "params": { "name": "Nylon 6/6", "density_g_cm3": 1.14, "color": "#1c1c20" } },
+    { "command": "material.assign", "params": { "bodies": ["ZipTie"], "material": "Nylon 6/6" } },
+    { "command": "appearance.assign", "params": { "bodies": ["ZipTie"], "color": [28, 28, 32] } },
+    { "command": "document.metadata.set", "params": { "values": { "part_number_expression": "part_code", "description": "Mini Nylon Cable Tie (Black, Trimmed)" } } },
+    { "command": "config.configure", "params": { "params": ["part_code", "strap_w", "strap_t", "head_w", "head_l", "head_h", "max_perimeter"] } },
+    { "command": "config.row", "params": { "name": "mini_2.5x100", "values": { "param:part_code": "ZIPTIE-2.5x100", "param:strap_w": "2.5 mm", "param:strap_t": "1.05 mm", "param:head_w": "4.6 mm", "param:head_l": "4.5 mm", "param:head_h": "3.6 mm", "param:max_perimeter": "95 mm" } } },
+    { "command": "config.row", "params": { "name": "micro_1.8x80", "values": { "param:part_code": "ZIPTIE-1.8x80", "param:strap_w": "1.8 mm", "param:strap_t": "0.90 mm", "param:head_w": "3.5 mm", "param:head_l": "3.4 mm", "param:head_h": "2.8 mm", "param:max_perimeter": "75 mm" } } },
+    { "command": "config.activate", "params": { "row": "mini_2.5x100" } },
+    { "command": "config.rule", "params": { "rule": { "id": "head_side_vals", "name": "Valid head_side", "enforce_on_edit": true, "condition": { "type": "always" }, "effect": { "type": "allow_parameter_values", "parameter": "head_side", "expressions": ["0", "1", "2", "3"] } } } },
+    { "command": "config.rule", "params": { "rule": { "id": "corner_r_range", "name": "Valid corner_r", "enforce_on_edit": true, "condition": { "type": "always" }, "effect": { "type": "parameter_range", "parameter": "corner_r", "minimum": "0.35 mm", "maximum": "loop_h / 2 - 0.1 mm" } } } },
+    { "command": "config.rebuild_all", "params": {} }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "loomcraft",
+  "displayName": "Loomcraft",
+  "version": "0.1.0",
+  "description": "Fast pure-Rust 3D wire & bonded-ribbon harness router, BVH obstacle engine, 3D voxel A* auto-router, strict routing & ribbon-cohesion auditor, and parametric trapezoidal zip-tie solver for SolidCraft and STL assemblies.",
+  "author": {
+    "name": "Loomcraft Contributors",
+    "url": "https://github.com/brychanrobot/loomcraft"
+  },
+  "repository": "https://github.com/brychanrobot/loomcraft",
+  "suggestedPrompts": [
+    "Route a wire and bonded ribbon harness in this SolidCraft assembly with loomcraft",
+    "Audit and fix wire harness obstacle hits, ribbon interleaving, or curvature violations",
+    "Add parametric trapezoidal zip ties anchored to harness slots"
+  ]
+}

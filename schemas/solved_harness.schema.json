@@ -1,0 +1,716 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SolvedHarnessOutput",
+  "type": "object",
+  "properties": {
+    "audit": {
+      "$ref": "#/$defs/AuditReportOut"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SolvedRouteOut"
+      }
+    },
+    "zipTies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SolvedZipTieOut"
+      }
+    }
+  },
+  "required": [
+    "groups",
+    "routes",
+    "zipTies",
+    "audit"
+  ],
+  "$defs": {
+    "AuditReportOut": {
+      "type": "object",
+      "properties": {
+        "collisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrandCollisionOut"
+          }
+        },
+        "interleavings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RibbonInterleavingOut"
+          }
+        },
+        "intraRibbonCollisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrandCollisionOut"
+          }
+        },
+        "minInterRouteGapMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "obstacleHits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObstacleHitOut"
+          }
+        },
+        "orthogonalityViolations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OrthogonalityViolationOut"
+          }
+        },
+        "overpasses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/VerticalOverpassOut"
+          }
+        },
+        "portCrossovers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PortCrossoverOut"
+          }
+        },
+        "ribbonCohesionViolations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RibbonCohesionViolationOut"
+          }
+        },
+        "sweepCurvatureViolations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SweepCurvatureViolationOut"
+          }
+        },
+        "worstPair": {
+          "type": "string"
+        },
+        "zipTieIssues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ZipTieIssueOut"
+          }
+        }
+      },
+      "required": [
+        "minInterRouteGapMm",
+        "worstPair",
+        "collisions",
+        "intraRibbonCollisions",
+        "interleavings",
+        "portCrossovers",
+        "overpasses",
+        "obstacleHits",
+        "orthogonalityViolations",
+        "sweepCurvatureViolations",
+        "ribbonCohesionViolations",
+        "zipTieIssues"
+      ]
+    },
+    "ObstacleHitOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "depthMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "route",
+        "strand",
+        "source",
+        "depthMm",
+        "at"
+      ]
+    },
+    "OrthogonalityViolationOut": {
+      "type": "object",
+      "properties": {
+        "angleDeg": {
+          "type": "number",
+          "format": "double"
+        },
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "endKind": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "route",
+        "strand",
+        "endKind",
+        "angleDeg",
+        "at"
+      ]
+    },
+    "PortCrossoverOut": {
+      "type": "object",
+      "properties": {
+        "atA": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "atB": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "endKind": {
+          "type": "string"
+        },
+        "routeA": {
+          "type": "string"
+        },
+        "routeB": {
+          "type": "string"
+        },
+        "verticalGapMm": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "routeA",
+        "routeB",
+        "endKind",
+        "atA",
+        "atB",
+        "verticalGapMm"
+      ]
+    },
+    "RibbonCohesionViolationOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "detail": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "route",
+        "detail",
+        "at"
+      ]
+    },
+    "RibbonInterleavingOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "piercedRibbon": {
+          "type": "string"
+        },
+        "piercingRoute": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "piercingRoute",
+        "strand",
+        "piercedRibbon",
+        "at"
+      ]
+    },
+    "RouteKind": {
+      "type": "string",
+      "enum": [
+        "wire",
+        "ribbon"
+      ]
+    },
+    "RouteMetricsOut": {
+      "type": "object",
+      "properties": {
+        "lengthMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "maxEdgeAt": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "maxEdgewiseDegPerMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "minBendAt": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "minBendIdx": {
+          "type": "integer",
+          "format": "uint",
+          "minimum": 0
+        },
+        "minBendRadiusMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "minBvhClearanceMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "minClrAt": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        }
+      },
+      "required": [
+        "lengthMm",
+        "minBendRadiusMm",
+        "minBendAt",
+        "minBendIdx",
+        "maxEdgewiseDegPerMm",
+        "maxEdgeAt",
+        "minBvhClearanceMm",
+        "minClrAt"
+      ]
+    },
+    "SolvedRouteOut": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/RouteKind"
+        },
+        "metrics": {
+          "$ref": "#/$defs/RouteMetricsOut"
+        },
+        "name": {
+          "type": "string"
+        },
+        "strands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SolvedStrandOut"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "group",
+        "kind",
+        "strands",
+        "metrics"
+      ]
+    },
+    "SolvedStrandOut": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "diameter": {
+          "type": "number",
+          "format": "double"
+        },
+        "endFace": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "endSeatMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "label": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 3,
+            "minItems": 3
+          }
+        },
+        "startFace": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "startSeatMm": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "label",
+        "color",
+        "diameter",
+        "points",
+        "startFace",
+        "endFace",
+        "startSeatMm",
+        "endSeatMm"
+      ]
+    },
+    "SolvedZipTieOut": {
+      "type": "object",
+      "properties": {
+        "backWMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "cornerRMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "frontOffsetMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "frontWMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "group": {
+          "type": "string"
+        },
+        "headShiftMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "headSide": {
+          "$ref": "#/$defs/ZipTieHeadSide"
+        },
+        "loopHMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 16,
+          "minItems": 16
+        },
+        "minClrMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "minClrSource": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "partNumber": {
+          "type": "string"
+        },
+        "perimeterMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "size": {
+          "$ref": "#/$defs/ZipTieSize"
+        },
+        "tailLenMm": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "required": [
+        "name",
+        "group",
+        "size",
+        "partNumber",
+        "backWMm",
+        "frontWMm",
+        "frontOffsetMm",
+        "loopHMm",
+        "cornerRMm",
+        "headSide",
+        "headShiftMm",
+        "tailLenMm",
+        "perimeterMm",
+        "matrix",
+        "minClrSource"
+      ]
+    },
+    "StrandCollisionOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "gapMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "routeA": {
+          "type": "string"
+        },
+        "routeB": {
+          "type": "string"
+        },
+        "strandA": {
+          "type": "string"
+        },
+        "strandB": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "routeA",
+        "strandA",
+        "routeB",
+        "strandB",
+        "gapMm",
+        "at"
+      ]
+    },
+    "SweepCurvatureViolationOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "minRadiusMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "requiredRadiusMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "route": {
+          "type": "string"
+        },
+        "strand": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "route",
+        "strand",
+        "minRadiusMm",
+        "requiredRadiusMm",
+        "at"
+      ]
+    },
+    "VerticalOverpassOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "minGapMm": {
+          "type": "number",
+          "format": "double"
+        },
+        "routeA": {
+          "type": "string"
+        },
+        "routeB": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "routeA",
+        "routeB",
+        "minGapMm",
+        "at"
+      ]
+    },
+    "ZipTieHeadSide": {
+      "type": "string",
+      "enum": [
+        "front",
+        "+w",
+        "back",
+        "-w"
+      ]
+    },
+    "ZipTieIssueOut": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "format": "double"
+          },
+          "maxItems": 3,
+          "minItems": 3
+        },
+        "depthMm": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tie": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "tie",
+        "detail"
+      ]
+    },
+    "ZipTieSize": {
+      "type": "string",
+      "enum": [
+        "mini_2.5x100",
+        "micro_1.8x80"
+      ]
+    }
+  }
+}
