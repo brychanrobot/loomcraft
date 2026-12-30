@@ -23,6 +23,73 @@ pub fn sha256_hex(update: impl FnOnce(&mut Sha256)) -> String {
     hex
 }
 
+pub fn sanitize_filename_segment(raw: &str) -> String {
+    if !raw.is_empty()
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+    {
+        return raw.to_string();
+    }
+    let cleaned: String = raw
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches('_');
+    let prefix = if trimmed.is_empty() {
+        "item"
+    } else if trimmed.len() > 48 {
+        &trimmed[..48]
+    } else {
+        trimmed
+    };
+    let hash = sha256_hex(|h| h.update(raw.as_bytes()));
+    format!("{prefix}_{}", &hash[..12])
+}
+
+pub fn sanitize_stl_filename(raw: &str) -> String {
+    if !raw.is_empty()
+        && !raw.starts_with('.')
+        && !raw.contains("..")
+        && raw
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'.')
+    {
+        return raw.to_string();
+    }
+    let stem = if raw.len() >= 4 && raw.as_bytes()[raw.len() - 4..].eq_ignore_ascii_case(b".stl") {
+        &raw[..raw.len() - 4]
+    } else {
+        raw
+    };
+    let cleaned: String = stem
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches('_');
+    let prefix = if trimmed.is_empty() {
+        "mesh"
+    } else if trimmed.len() > 48 {
+        &trimmed[..48]
+    } else {
+        trimmed
+    };
+    let hash = sha256_hex(|h| h.update(raw.as_bytes()));
+    format!("{prefix}_{}.stl", &hash[..12])
+}
+
 pub fn compute_obstacle_hash(cli_version: &str, chord: f64, sc_bytes: &[u8]) -> String {
     sha256_hex(|h| {
         h.update(format!("{cli_version}\0chord={chord}\0flat={FLAT_FACES_MODE}\0").as_bytes());
@@ -56,7 +123,8 @@ pub fn get_cli_version(cli_bin: &str, cwd: &Path) -> Result<String> {
         "unknown"
     };
     let bin_path = Path::new(cli_bin);
-    if bin_path.exists() {
+    let has_sep = cli_bin.contains('/') || cli_bin.contains('\\');
+    if has_sep && bin_path.is_file() {
         let meta = fs::metadata(bin_path)?;
         let size = meta.len();
         let mtime_ms = meta

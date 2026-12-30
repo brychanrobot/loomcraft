@@ -17,7 +17,10 @@ mod cli_exec;
 mod emit;
 mod mates;
 
-pub use cli_exec::{compute_obstacle_hash, get_cli_version, normalize_path, sha256_hex};
+pub use cli_exec::{
+    compute_obstacle_hash, get_cli_version, normalize_path, sanitize_filename_segment,
+    sanitize_stl_filename, sha256_hex,
+};
 use cli_exec::{run_pool, write_file_atomic};
 use emit::{
     build_group_script, build_solved_output, compile_group_sc, ensure_obstacle_stl,
@@ -96,27 +99,28 @@ pub fn load_spec(spec_path: &Path) -> Result<(HarnessSpec, PathBuf, PathBuf)> {
 }
 
 fn default_stl_name(rel_path: &str) -> String {
-    let file_name = Path::new(rel_path)
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or(rel_path);
-    if let Some(stem) = file_name.strip_suffix(".sc") {
+    let file_name = rel_path.rsplit(['/', '\\']).next().unwrap_or(rel_path);
+    let raw = if let Some(stem) = file_name.strip_suffix(".sc") {
         format!("{stem}.stl")
     } else if let Some(stem) = file_name.strip_suffix(".SC") {
         format!("{stem}.stl")
     } else {
         file_name.to_string()
-    }
+    };
+    sanitize_stl_filename(&raw)
+}
+
+fn resolve_stl_name(explicit: Option<&str>, rel_path: &str) -> String {
+    explicit
+        .map(sanitize_stl_filename)
+        .unwrap_or_else(|| default_stl_name(rel_path))
 }
 
 fn collect_all_obstacle_exports(spec: &HarnessSpec) -> Result<Vec<ObstacleExportDef>> {
     let mut map: BTreeMap<String, ObstacleExportDef> = BTreeMap::new();
     for obs in &spec.obstacles {
         let is_stl_direct = obs.path.to_ascii_lowercase().ends_with(".stl");
-        let stl_name = obs
-            .stl_name
-            .clone()
-            .unwrap_or_else(|| default_stl_name(&obs.path));
+        let stl_name = resolve_stl_name(obs.stl_name.as_deref(), &obs.path);
         let def = ObstacleExportDef {
             source: obs.source.clone(),
             sc_rel_path: obs.path.clone(),
@@ -138,13 +142,7 @@ fn collect_all_obstacle_exports(spec: &HarnessSpec) -> Result<Vec<ObstacleExport
 
     let conn_dir = spec.connectors_dir_rel().trim_end_matches('/');
     for c in &spec.connectors {
-        let stl_name = if let Some(stem) = c.model.strip_suffix(".sc") {
-            format!("{stem}.stl")
-        } else if let Some(stem) = c.model.strip_suffix(".SC") {
-            format!("{stem}.stl")
-        } else {
-            c.model.clone()
-        };
+        let stl_name = resolve_stl_name(None, &c.model);
         let expected = if conn_dir == "." || conn_dir.is_empty() {
             c.model.clone()
         } else {
@@ -228,12 +226,14 @@ pub fn build_plan(opts: &PlanOptions) -> Result<HarnessPlan> {
     let referenced_mate_parts = get_referenced_mate_part_scs(&spec);
     let mut expected_outputs = Vec::new();
     for g in &groups {
-        expected_outputs.push(format!("wire_harness_{g}.json"));
-        expected_outputs.push(format!("wire_harness_{g}.sc"));
+        let safe_g = sanitize_filename_segment(g);
+        expected_outputs.push(format!("wire_harness_{safe_g}.json"));
+        expected_outputs.push(format!("wire_harness_{safe_g}.sc"));
     }
     for g in &zip_tie_groups {
-        expected_outputs.push(format!("zip_ties_{g}.json"));
-        expected_outputs.push(format!("zip_ties_{g}.sc"));
+        let safe_g = sanitize_filename_segment(g);
+        expected_outputs.push(format!("zip_ties_{safe_g}.json"));
+        expected_outputs.push(format!("zip_ties_{safe_g}.sc"));
     }
 
     Ok(HarnessPlan {
@@ -369,10 +369,7 @@ pub fn run_harness(opts: &RunOptions) -> Result<()> {
         let bvh_t0 = std::time::Instant::now();
         let mut collector = create_mesh_collector(1_250_000);
         for obs in &spec.obstacles {
-            let stl_name = obs
-                .stl_name
-                .clone()
-                .unwrap_or_else(|| default_stl_name(&obs.path));
+            let stl_name = resolve_stl_name(obs.stl_name.as_deref(), &obs.path);
             let stl_path = stl_paths
                 .get(&stl_name)
                 .with_context(|| format!("Missing exported STL '{stl_name}'"))?;
@@ -387,13 +384,7 @@ pub fn run_harness(opts: &RunOptions) -> Result<()> {
             let buf = if let Some(b) = conn_buf_cache.get(&c.model) {
                 b.as_slice()
             } else {
-                let stl_name = if let Some(stem) = c.model.strip_suffix(".sc") {
-                    format!("{stem}.stl")
-                } else if let Some(stem) = c.model.strip_suffix(".SC") {
-                    format!("{stem}.stl")
-                } else {
-                    c.model.clone()
-                };
+                let stl_name = resolve_stl_name(None, &c.model);
                 let stl_path = stl_paths
                     .get(&stl_name)
                     .with_context(|| format!("Missing connector STL '{stl_name}'"))?;
@@ -503,11 +494,12 @@ pub fn run_harness(opts: &RunOptions) -> Result<()> {
             .collect();
         extra_inputs.sort();
         extra_inputs.dedup();
+        let safe_group = sanitize_filename_segment(group);
         pending_compiles.push(PendingCompile {
-            label: format!("wire_harness_{group}.sc"),
-            hash_file: format!("compile_{group}.sha256"),
-            out_json: out_dir.join(format!("wire_harness_{group}.json")),
-            out_sc: out_dir.join(format!("wire_harness_{group}.sc")),
+            label: format!("wire_harness_{safe_group}.sc"),
+            hash_file: format!("compile_{safe_group}.sha256"),
+            out_json: out_dir.join(format!("wire_harness_{safe_group}.json")),
+            out_sc: out_dir.join(format!("wire_harness_{safe_group}.sc")),
             json_bytes,
             extra_inputs,
         });
@@ -558,11 +550,12 @@ pub fn run_harness(opts: &RunOptions) -> Result<()> {
             build_zip_tie_group_script(group, &spec.zip_tie_part_number(group), &zt_rel, &g_ties);
         let json_bytes = format!("{}\n", serde_json::to_string_pretty(&script)?).into_bytes();
         let extra = zip_tie_sc_abs.iter().cloned().collect();
+        let safe_group = sanitize_filename_segment(group);
         pending_compiles.push(PendingCompile {
-            label: format!("zip_ties_{group}.sc"),
-            hash_file: format!("compile_zipties_{group}.sha256"),
-            out_json: out_dir.join(format!("zip_ties_{group}.json")),
-            out_sc: out_dir.join(format!("zip_ties_{group}.sc")),
+            label: format!("zip_ties_{safe_group}.sc"),
+            hash_file: format!("compile_zipties_{safe_group}.sha256"),
+            out_json: out_dir.join(format!("zip_ties_{safe_group}.json")),
+            out_sc: out_dir.join(format!("zip_ties_{safe_group}.sc")),
             json_bytes,
             extra_inputs: extra,
         });

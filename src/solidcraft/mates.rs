@@ -9,7 +9,7 @@ use serde_json::json;
 use sha2::Digest as _;
 use zip::ZipArchive;
 
-use super::cli_exec::{exec_cmd, sha256_hex, write_file_atomic};
+use super::cli_exec::{exec_cmd, sanitize_filename_segment, sha256_hex, write_file_atomic};
 use crate::audit::ObstacleHit;
 use crate::cosserat::{CPoint, RouteSpec};
 use crate::math3d::{IDENTITY_MAT4, Mat4, Vec3, frame_to_matrix, normalize_default};
@@ -213,7 +213,10 @@ fn query_assembly_matrices(
 
     let (cache_path, cache_key) = if let Some(ver) = cli_version {
         fs::create_dir_all(cache_dir)?;
-        let cp = cache_dir.join(format!("occ_mats_{assy_name}.json"));
+        let cp = cache_dir.join(format!(
+            "occ_mats_{}.json",
+            sanitize_filename_segment(assy_name)
+        ));
         let assy_bytes = fs::read(assy_abs)?;
         let key = sha256_hex(|h| {
             h.update(format!("{ver}\0").as_bytes());
@@ -325,7 +328,10 @@ fn load_assembly_body_bboxes(
     z_offset_mm: f64,
 ) -> Result<Vec<CachedBodyBbox>> {
     fs::create_dir_all(cache_dir)?;
-    let cp = cache_dir.join(format!("body_bboxes_{source}.json"));
+    let cp = cache_dir.join(format!(
+        "body_bboxes_{}.json",
+        sanitize_filename_segment(source)
+    ));
     let assy_bytes = fs::read(assy_abs)?;
     let key = sha256_hex(|h| {
         h.update(format!("{cli_version}\0z={z_offset_mm}\0").as_bytes());

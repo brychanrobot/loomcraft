@@ -10,7 +10,10 @@ use loomcraft::cosserat::{
     CPoint, RouteMetrics, RouteSpec, SolvedRoute, SolvedStrand, solve_harness_group,
 };
 use loomcraft::math3d::{IDENTITY_MAT4, Mat4, Vec3, dist, frame_to_matrix};
-use loomcraft::solidcraft::compute_obstacle_hash;
+use loomcraft::solidcraft::{
+    PlanOptions, build_plan, compute_obstacle_hash, get_cli_version, sanitize_filename_segment,
+    sanitize_stl_filename,
+};
 use loomcraft::spec::{
     RouteKind, StrandSpec, ZipTieAnchor, ZipTieAnchorType, ZipTieFrame, ZipTieHeadSide, ZipTieSize,
     ZipTieSpec,
@@ -672,5 +675,119 @@ fn cli_skill_schema_plan_and_stl_dry_run() {
     );
     let solved_text = fs::read_to_string(&solved_path).unwrap();
     assert!(solved_text.contains("\"Lead\""));
+    let _ = fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn sanitizes_untrusted_cache_and_output_filenames() {
+    assert_eq!(sanitize_filename_segment("base"), "base");
+    assert_eq!(sanitize_filename_segment("left_wheel-1"), "left_wheel-1");
+    assert_eq!(
+        sanitize_stl_filename("chassis_assembly.stl"),
+        "chassis_assembly.stl"
+    );
+    assert_eq!(
+        sanitize_stl_filename("conn_plug_3p.stl"),
+        "conn_plug_3p.stl"
+    );
+
+    let s1 = sanitize_filename_segment("../evil");
+    let s2 = sanitize_filename_segment("a/b\\c");
+    let s3 = sanitize_filename_segment("..");
+    let s4 = sanitize_filename_segment("");
+    for s in [&s1, &s2, &s3, &s4] {
+        assert!(!s.is_empty(), "sanitized segment must be non-empty");
+        assert!(
+            !s.contains('/') && !s.contains('\\') && !s.contains(".."),
+            "{s}"
+        );
+    }
+    assert_ne!(s1, s2);
+    assert_ne!(s1, s3);
+    assert_ne!(s3, s4);
+
+    let m1 = sanitize_stl_filename("../../escape.stl");
+    let m2 = sanitize_stl_filename(".hidden.stl");
+    let m3 = sanitize_stl_filename("sub/dir\\mesh.STL");
+    let m4 = sanitize_stl_filename("éé.sc");
+    for m in [&m1, &m2, &m3, &m4] {
+        assert!(m.ends_with(".stl"), "{m}");
+        assert!(!m.starts_with('.'), "{m}");
+        assert!(
+            !m.contains('/') && !m.contains('\\') && !m.contains(".."),
+            "{m}"
+        );
+    }
+    assert_ne!(m1, m2);
+    assert_ne!(m1, m3);
+    assert_ne!(m3, m4);
+
+    let tmp_dir =
+        std::env::temp_dir().join(format!("loomcraft_sanitize_plan_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp_dir);
+    fs::create_dir_all(&tmp_dir).unwrap();
+    let spec_path = tmp_dir.join("harness_spec.json");
+    fs::write(
+        &spec_path,
+        r##"{
+          "groups": ["../../escape"],
+          "obstacles": [
+            { "source": "../obs", "path": "wall.stl", "stlName": "../../bad.stl" }
+          ],
+          "connectors": [
+            { "name": "J1", "group": "../../escape", "model": "sub/conn_a.sc", "pos": [0, 0, 0], "exitDir": [1, 0, 0], "pinRowDir": [0, 1, 0] }
+          ],
+          "routes": []
+        }"##,
+    )
+    .unwrap();
+    let plan = build_plan(&PlanOptions {
+        spec_path,
+        out_dir: None,
+        cache_dir: None,
+    })
+    .unwrap();
+    for out in &plan.expected_outputs {
+        assert!(
+            !out.contains('/') && !out.contains('\\') && !out.contains(".."),
+            "unsafe output name: {out}"
+        );
+    }
+    assert!(
+        plan.obstacle_exports
+            .iter()
+            .any(|e| e.stl_name == "conn_a.stl"),
+        "expected nested connector model basename: {:?}",
+        plan.obstacle_exports
+    );
+    for obs in &plan.obstacle_exports {
+        assert!(
+            !obs.stl_name.contains('/')
+                && !obs.stl_name.contains('\\')
+                && !obs.stl_name.contains(".."),
+            "unsafe stl_name: {}",
+            obs.stl_name
+        );
+    }
+    let _ = fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn get_cli_version_ignores_cwd_entries_for_bare_names() {
+    let tmp_dir = std::env::temp_dir().join(format!("loomcraft_cliver_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp_dir);
+    fs::create_dir_all(tmp_dir.join("cargo")).unwrap();
+
+    let explicit_bin = env!("CARGO_BIN_EXE_loomcraft");
+    let explicit_ver = get_cli_version(explicit_bin, &tmp_dir).unwrap();
+    let explicit_parts: Vec<&str> = explicit_ver.split('\0').collect();
+    assert_eq!(explicit_parts.len(), 4, "got: {explicit_ver:?}");
+    assert!(explicit_parts[2].chars().all(|c| c.is_ascii_digit()));
+
+    let bare_ver = get_cli_version("cargo", &tmp_dir).unwrap();
+    let bare_parts: Vec<&str> = bare_ver.split('\0').collect();
+    assert_eq!(bare_parts.len(), 2, "got: {bare_ver:?}");
+    assert_eq!(bare_parts[0], "cargo");
+
     let _ = fs::remove_dir_all(&tmp_dir);
 }
