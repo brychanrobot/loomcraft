@@ -18,3 +18,12 @@ jobs:
       - run: cargo clippy --profile fast-release --all-targets -- -D warnings
       - run: cargo test --profile fast-release --test modularity_guard --test hygiene
       - run: cargo test --profile fast-release
+      - name: Check committed JSON schemas
+        run: |
+          cargo run --profile fast-release -- schema --out-dir schemas
+          git diff --exit-code -- schemas/
+      - name: Check dependency licenses (cargo-deny)
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+          command-arguments: licenses

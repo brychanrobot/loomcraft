@@ -66,7 +66,7 @@ fn collect_text_files(dir: &Path, out: &mut Vec<PathBuf>) {
 fn repo_forbids_local_host_paths() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = Vec::new();
-    for dir in ["src", "tests", "skills", "schemas", ".github"] {
+    for dir in ["src", "tests", "skills", "schemas", "assets", ".github"] {
         collect_text_files(&root.join(dir), &mut files);
     }
     for name in [
@@ -105,4 +105,24 @@ fn repo_forbids_local_host_paths() {
             );
         }
     }
+}
+
+#[test]
+fn committed_schemas_match_generated() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let (expected_spec, expected_solved) =
+        loomcraft::schema::render_schemas().expect("render schemas");
+    let schemas_dir = root.join("schemas");
+    let actual_spec = std::fs::read_to_string(schemas_dir.join("harness_spec.schema.json"))
+        .expect("read committed harness_spec.schema.json");
+    let actual_solved = std::fs::read_to_string(schemas_dir.join("solved_harness.schema.json"))
+        .expect("read committed solved_harness.schema.json");
+    assert_eq!(
+        actual_spec, expected_spec,
+        "schemas/harness_spec.schema.json is out of date; run `mise run schemas`"
+    );
+    assert_eq!(
+        actual_solved, expected_solved,
+        "schemas/solved_harness.schema.json is out of date; run `mise run schemas`"
+    );
 }
